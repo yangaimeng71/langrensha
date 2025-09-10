@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>狼人杀游戏 - Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-900 text-white font-inter">
+    <div class="container mx-auto px-4 py-8">
+        <!-- 游戏标题 -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-yellow-400 mb-2">
+                <i class="fas fa-moon mr-3"></i>狼人杀游戏 Demo
+            </h1>
+            <p class="text-gray-300">6名玩家 (1用户 + 5AI) | 2狼人 + 1预言家 + 1女巫 + 2村民</p>
+        </header>
+
+        <!-- 游戏状态面板 -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold">游戏状态</h2>
+                <div class="flex space-x-4">
+                    <span class="bg-blue-600 px-3 py-1 rounded-full text-sm" id="game-phase">等待开始</span>
+                    <span class="bg-green-600 px-3 py-1 rounded-full text-sm" id="day-count">第0天</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h3 class="font-semibold mb-2">存活玩家</h3>
+                    <p class="text-2xl font-bold text-green-400" id="alive-count">6</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h3 class="font-semibold mb-2">你的身份</h3>
+                    <p class="text-xl font-bold text-yellow-400" id="user-role">未分配</p>
+                </div>
+                <div class="bg-gray-700 p-4 rounded-lg">
+                    <h3 class="font-semibold mb-2">狼人队友</h3>
+                    <p class="text-sm text-gray-300" id="werewolf-teammates">-</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8" id="control-panel">
+            <h2 class="text-2xl font-semibold mb-4">控制面板</h2>
+            <div class="flex flex-wrap gap-4">
+                <button id="start-game-btn" class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-play mr-2"></i>开始游戏
+                </button>
+                <button id="reset-game-btn" class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-redo mr-2"></i>重置游戏
+                </button>
+                <button id="show-recap-btn" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-semibold transition-colors" style="display: none;">
+                    <i class="fas fa-history mr-2"></i>查看复盘
+                </button>
+                <a href="rules.html" class="bg-gray-600 hover:bg-gray-700 px-6 py-3 rounded-lg font-semibold transition-colors">
+                    <i class="fas fa-book mr-2"></i>游戏规则
+                </a>
+            </div>
+            
+            <!-- AI模型配置 -->
+            <div class="mt-4 p-4 bg-gray-700 rounded-lg">
+                <h3 class="font-semibold mb-3 text-yellow-400">
+                    <i class="fas fa-robot mr-2"></i>AI模型设置
+                </h3>
+                <div class="flex items-center gap-4">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" id="ai-model-toggle" class="mr-2" checked>
+                        <span class="text-sm">启用AI模型（真实智能对战）</span>
+                    </label>
+                    <div class="text-xs text-gray-400">
+                        关闭后将使用简单AI逻辑
+                    </div>
+                </div>
+                <div id="ai-model-status" class="mt-2 text-xs">
+                    <span class="text-green-400">● AI模型已启用</span>
+                </div>
+                <button id="test-ai-btn" class="mt-2 bg-blue-600 hover:bg-blue-700 px-3 py-1 rounded text-xs">
+                    测试AI连接
+                </button>
+            </div>
+        </div>
+
+        <!-- 玩家列表 -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">玩家列表</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="players-list">
+                <!-- 玩家卡片将在这里动态生成 -->
+            </div>
+        </div>
+
+        <!-- 游戏日志 -->
+        <div class="bg-gray-800 rounded-lg p-6 mb-8">
+            <h2 class="text-2xl font-semibold mb-4">游戏日志</h2>
+            <div class="bg-gray-900 rounded-lg p-4 h-64 overflow-y-auto" id="game-log">
+                <p class="text-gray-400 text-center">游戏还未开始...</p>
+            </div>
+        </div>
+
+        <!-- 用户操作区域 -->
+        <div class="bg-gray-800 rounded-lg p-6" id="user-actions" style="display: none;">
+            <h2 class="text-2xl font-semibold mb-4">你的操作</h2>
+            
+            <!-- 夜晚行动区域 -->
+            <div id="night-actions" style="display: none;">
+                <div class="mb-4">
+                    <h3 class="text-lg font-semibold mb-2">夜晚行动</h3>
+                    <div id="werewolf-action" style="display: none;">
+                        <p class="mb-2">选择要击杀的目标：</p>
+                        <select id="kill-target" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 mb-3 w-full">
+                            <option value="">请选择...</option>
+                        </select>
+                        <button id="kill-submit" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded">确认击杀</button>
+                    </div>
+                    <div id="prophet-action" style="display: none;">
+                        <p class="mb-2">选择要查验的玩家：</p>
+                        <select id="check-target" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 mb-3 w-full">
+                            <option value="">请选择...</option>
+                        </select>
+                        <button id="check-submit" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">确认查验</button>
+                    </div>
+                    <div id="witch-action" style="display: none;">
+                        <div class="mb-3">
+                            <p class="mb-2" id="witch-kill-info">今晚被杀的玩家：无</p>
+                        </div>
+                        <div class="flex gap-4">
+                            <div>
+                                <button id="witch-save" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded" disabled>
+                                    使用解药救人
+                                </button>
+                            </div>
+                            <div>
+                                <select id="poison-target" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 mr-2">
+                                    <option value="">选择毒杀目标...</option>
+                                </select>
+                                <button id="witch-poison" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded" disabled>
+                                    使用毒药
+                                </button>
+                            </div>
+                        </div>
+                        <button id="witch-skip" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded mt-3">跳过行动</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 白天发言区域 -->
+            <div id="day-speech" style="display: none;">
+                <h3 class="text-lg font-semibold mb-2">发言阶段</h3>
+                <textarea id="speech-input" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 w-full h-32 mb-3" 
+                          placeholder="请输入你的发言内容..."></textarea>
+                <button id="speech-submit" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded">提交发言</button>
+            </div>
+
+            <!-- 投票区域 -->
+            <div id="day-voting" style="display: none;">
+                <h3 class="text-lg font-semibold mb-2">投票阶段</h3>
+                <p class="mb-2">选择要投票淘汰的玩家：</p>
+                <select id="vote-target" class="bg-gray-700 border border-gray-600 rounded px-3 py-2 mb-3 w-full">
+                    <option value="">请选择...</option>
+                </select>
+                <button id="vote-submit" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded">确认投票</button>
+            </div>
+        </div>
+
+        <!-- 复盘模态框 -->
+        <div id="recap-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" style="display: none;">
+            <div class="bg-gray-800 rounded-lg p-6 max-w-4xl max-h-screen overflow-y-auto m-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-semibold">游戏复盘</h2>
+                    <button id="close-recap" class="text-gray-400 hover:text-white">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                <div id="recap-content">
+                    <!-- 复盘内容将在这里动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ai-api-service.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/ai-players.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

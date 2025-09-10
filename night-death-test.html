@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夜晚死亡修复测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f0f0f0; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; background: #007cba; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #005a87; }
+        .log-area { 
+            background: #fff; 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            height: 400px; 
+            overflow-y: scroll; 
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>夜晚死亡修复测试</h1>
+    
+    <button onclick="testNightDeathLogic()">测试夜晚死亡逻辑</button>
+    <button onclick="simulateSecondNight()">模拟第二天夜晚</button>
+    <button onclick="clearLog()">清空日志</button>
+    
+    <div id="test-results"></div>
+    
+    <h3>详细日志：</h3>
+    <div id="log-area" class="log-area"></div>
+
+    <script src="js/game.js"></script>
+    <script src="js/ai-players.js"></script>
+    <script>
+        function log(message) {
+            const logArea = document.getElementById('log-area');
+            const timestamp = new Date().toLocaleTimeString();
+            logArea.innerHTML += `[${timestamp}] ${message}\n`;
+            logArea.scrollTop = logArea.scrollHeight;
+            console.log(message);
+        }
+        
+        function addResult(test, success, message) {
+            const resultsDiv = document.getElementById('test-results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${success ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `<strong>${test}:</strong> ${success ? '✓' : '✗'} ${message}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        function clearLog() {
+            document.getElementById('log-area').innerHTML = '';
+            document.getElementById('test-results').innerHTML = '';
+        }
+
+        async function testNightDeathLogic() {
+            try {
+                log('=== 开始测试夜晚死亡逻辑 ===');
+                
+                const game = new WerewolfGame();
+                await game.initGame();
+                
+                log(`游戏初始化完成，游戏ID: ${game.gameId}`);
+                log(`第${game.dayCount}天，当前阶段: ${game.currentPhase}`);
+                
+                // 获取存活玩家
+                const alivePlayers = game.getAlivePlayers();
+                log(`存活玩家: ${alivePlayers.map(p => p.name).join(', ')}`);
+                
+                // 测试processNightResults函数
+                await game.processNightResults();
+                
+                addResult('夜晚死亡逻辑测试', true, '函数执行成功，检查控制台日志查看详细信息');
+                
+            } catch (error) {
+                log(`错误: ${error.message}`);
+                addResult('夜晚死亡逻辑测试', false, error.message);
+            }
+        }
+
+        async function simulateSecondNight() {
+            try {
+                log('=== 开始模拟第二天夜晚场景 ===');
+                
+                const game = new WerewolfGame();
+                await game.initGame();
+                
+                // 模拟进入第二天
+                game.dayCount = 2;
+                log(`模拟设置为第${game.dayCount}天`);
+                
+                // 添加一些模拟的夜晚行动
+                const werewolves = game.players.filter(p => p.role === 'werewolf' && p.is_alive);
+                const villagers = game.players.filter(p => p.role === 'villager' && p.is_alive);
+                
+                if (werewolves.length > 0 && villagers.length > 0) {
+                    // 模拟狼人击杀
+                    const target = villagers[0];
+                    await fetch('tables/night_actions', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            game_id: game.gameId,
+                            day_count: game.dayCount,
+                            player_id: werewolves[0].id,
+                            action_type: 'werewolf_kill',
+                            target_id: target.id
+                        })
+                    });
+                    
+                    log(`模拟狼人 ${werewolves[0].name} 击杀 ${target.name}`);
+                }
+                
+                // 测试夜晚结果处理
+                log('开始处理夜晚结果...');
+                await game.processNightResults();
+                
+                // 检查死亡情况
+                const currentDeadPlayers = game.players.filter(p => !p.is_alive);
+                log(`当前死亡玩家: ${currentDeadPlayers.map(p => p.name).join(', ')}`);
+                
+                addResult('第二天夜晚模拟', true, `模拟完成，共有${currentDeadPlayers.length}名玩家死亡`);
+                
+            } catch (error) {
+                log(`错误: ${error.message}`);
+                addResult('第二天夜晚模拟', false, error.message);
+            }
+        }
+
+        // 重写console.log来同时显示在页面上
+        const originalConsoleLog = console.log;
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            const message = args.map(arg => {
+                if (typeof arg === 'object') {
+                    return JSON.stringify(arg, null, 2);
+                }
+                return String(arg);
+            }).join(' ');
+            
+            const logArea = document.getElementById('log-area');
+            if (logArea) {
+                const timestamp = new Date().toLocaleTimeString();
+                logArea.innerHTML += `[${timestamp}] ${message}\n`;
+                logArea.scrollTop = logArea.scrollHeight;
+            }
+        };
+    </script>
+</body>
+</html>

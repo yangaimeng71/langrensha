@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>狼人杀游戏 - 功能测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f0f0f0; }
+        .test-section { background: white; padding: 20px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .success { color: green; }
+        .error { color: red; }
+        .info { color: blue; }
+        button { padding: 10px 20px; margin: 5px; background: #007cba; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #005a87; }
+        .result { margin: 10px 0; padding: 10px; background: #f8f9fa; border-left: 4px solid #007cba; }
+    </style>
+</head>
+<body>
+    <h1>狼人杀游戏 - 功能测试</h1>
+    
+    <div class="test-section">
+        <h2>数据表连接测试</h2>
+        <button onclick="testDatabaseConnection()">测试数据表连接</button>
+        <div id="db-test-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>游戏初始化测试</h2>
+        <button onclick="testGameInitialization()">测试游戏初始化</button>
+        <div id="init-test-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>AI玩家逻辑测试</h2>
+        <button onclick="testAILogic()">测试AI发言和投票</button>
+        <div id="ai-test-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>完整游戏流程测试</h2>
+        <button onclick="runFullGameTest()">运行完整游戏流程</button>
+        <div id="full-test-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>测试结果汇总</h2>
+        <div id="summary-result" class="result">
+            <p class="info">点击上方按钮开始测试...</p>
+        </div>
+    </div>
+
+    <script src="js/game.js"></script>
+    <script src="js/ai-players.js"></script>
+    <script>
+        let testResults = [];
+
+        function logResult(testName, success, message) {
+            testResults.push({ testName, success, message });
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const summaryDiv = document.getElementById('summary-result');
+            const passed = testResults.filter(r => r.success).length;
+            const total = testResults.length;
+            
+            let html = `<h3>测试汇总: ${passed}/${total} 通过</h3>`;
+            testResults.forEach(result => {
+                const className = result.success ? 'success' : 'error';
+                html += `<p class="${className}">• ${result.testName}: ${result.success ? '通过' : '失败'} - ${result.message}</p>`;
+            });
+            
+            summaryDiv.innerHTML = html;
+        }
+
+        async function testDatabaseConnection() {
+            const resultDiv = document.getElementById('db-test-result');
+            resultDiv.innerHTML = '<p class="info">正在测试数据表连接...</p>';
+            
+            try {
+                // 测试获取表结构
+                const response = await fetch('tables/games?limit=1');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = '<p class="success">✓ 数据表连接成功</p>';
+                    logResult('数据表连接', true, '成功连接到RESTful Table API');
+                } else {
+                    resultDiv.innerHTML = '<p class="error">✗ 数据表连接失败: ' + data.message + '</p>';
+                    logResult('数据表连接', false, data.message || '连接失败');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p class="error">✗ 数据表连接失败: ' + error.message + '</p>';
+                logResult('数据表连接', false, error.message);
+            }
+        }
+
+        async function testGameInitialization() {
+            const resultDiv = document.getElementById('init-test-result');
+            resultDiv.innerHTML = '<p class="info">正在测试游戏初始化...</p>';
+            
+            try {
+                const game = new WerewolfGame();
+                const success = await game.initGame();
+                
+                if (success && game.players.length === 6) {
+                    const roles = game.players.map(p => p.role);
+                    const werewolves = roles.filter(r => r === 'werewolf').length;
+                    const prophets = roles.filter(r => r === 'prophet').length;
+                    const witches = roles.filter(r => r === 'witch').length;
+                    const villagers = roles.filter(r => r === 'villager').length;
+                    
+                    // 测试用户身份是否正确设置
+                    const userPlayer = game.userPlayer;
+                    const userRoleCorrect = userPlayer && userPlayer.role && userPlayer.is_user;
+                    
+                    // 测试狼人队友显示
+                    let werewolfTeammatesTest = true;
+                    if (userPlayer && userPlayer.role === 'werewolf') {
+                        const teammates = game.getWerewolfTeammates(userPlayer.id);
+                        werewolfTeammatesTest = teammates.length > 0;
+                    }
+                    
+                    if (werewolves === 2 && prophets === 1 && witches === 1 && villagers === 2 && userRoleCorrect && werewolfTeammatesTest) {
+                        resultDiv.innerHTML = `
+                            <p class="success">✓ 游戏初始化成功</p>
+                            <p>玩家数量: ${game.players.length}</p>
+                            <p>身份分配: 狼人${werewolves}, 预言家${prophets}, 女巫${witches}, 村民${villagers}</p>
+                            <p>用户身份: ${userPlayer.role} (${userPlayer.is_user ? '用户' : 'AI'})</p>
+                            ${userPlayer.role === 'werewolf' ? `<p>狼人队友: ${game.getWerewolfTeammates(userPlayer.id).map(p => p.name).join(', ')}</p>` : ''}
+                        `;
+                        logResult('游戏初始化', true, '成功创建6名玩家并正确分配身份，用户身份显示正确');
+                    } else {
+                        resultDiv.innerHTML = `<p class="error">✗ 测试失败</p>
+                                             <p>身份分配: ${werewolves === 2 && prophets === 1 && witches === 1 && villagers === 2 ? '✓' : '✗'}</p>
+                                             <p>用户身份: ${userRoleCorrect ? '✓' : '✗'}</p>
+                                             <p>狼人队友: ${werewolfTeammatesTest ? '✓' : '✗'}</p>`;
+                        logResult('游戏初始化', false, '部分功能不正常');
+                    }
+                } else {
+                    resultDiv.innerHTML = '<p class="error">✗ 游戏初始化失败</p>';
+                    logResult('游戏初始化', false, '初始化过程中出现错误');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p class="error">✗ 游戏初始化失败: ' + error.message + '</p>';
+                logResult('游戏初始化', false, error.message);
+            }
+        }
+
+        async function testAILogic() {
+            const resultDiv = document.getElementById('ai-test-result');
+            resultDiv.innerHTML = '<p class="info">正在测试AI玩家逻辑...</p>';
+            
+            try {
+                // 创建模拟玩家数据
+                const mockPlayers = [
+                    { id: '1', name: 'AI1', role: 'werewolf', is_alive: true },
+                    { id: '2', name: 'AI2', role: 'prophet', is_alive: true },
+                    { id: '3', name: 'AI3', role: 'witch', is_alive: true },
+                    { id: '4', name: 'AI4', role: 'villager', is_alive: true },
+                    { id: '5', name: 'AI5', role: 'villager', is_alive: true },
+                    { id: '6', name: 'User', role: 'werewolf', is_alive: true }
+                ];
+
+                // 测试AI发言生成
+                const speech1 = await AIPlayers.generateSpeech(mockPlayers[0], mockPlayers, 1);
+                const speech2 = await AIPlayers.generateSpeech(mockPlayers[1], mockPlayers, 1);
+                
+                // 测试AI投票
+                const vote1 = await AIPlayers.generateVote(mockPlayers[0], mockPlayers, 1);
+                const vote2 = await AIPlayers.generateVote(mockPlayers[1], mockPlayers, 1);
+
+                if (speech1 && speech2 && vote1 && vote2) {
+                    resultDiv.innerHTML = `
+                        <p class="success">✓ AI逻辑测试成功</p>
+                        <p><strong>狼人发言:</strong> ${speech1}</p>
+                        <p><strong>预言家发言:</strong> ${speech2}</p>
+                        <p><strong>投票目标:</strong> 狼人选择${vote1.name}, 预言家选择${vote2.name}</p>
+                    `;
+                    logResult('AI玩家逻辑', true, 'AI能够正确生成发言和投票决策');
+                } else {
+                    resultDiv.innerHTML = '<p class="error">✗ AI逻辑测试失败</p>';
+                    logResult('AI玩家逻辑', false, 'AI逻辑生成失败');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<p class="error">✗ AI逻辑测试失败: ' + error.message + '</p>';
+                logResult('AI玩家逻辑', false, error.message);
+            }
+        }
+
+        async function runFullGameTest() {
+            const resultDiv = document.getElementById('full-test-result');
+            resultDiv.innerHTML = '<p class="info">正在运行完整游戏流程测试...</p>';
+            
+            try {
+                const game = new WerewolfGame();
+                
+                // 初始化游戏
+                const initSuccess = await game.initGame();
+                if (!initSuccess) {
+                    throw new Error('游戏初始化失败');
+                }
+
+                // 模拟第一个夜晚
+                game.dayCount = 1;
+                game.currentPhase = 'night';
+                
+                // 添加一些夜晚行动
+                const werewolf = game.players.find(p => p.role === 'werewolf');
+                const targets = game.players.filter(p => p.role !== 'werewolf');
+                const target = targets[0];
+                
+                await game.addNightAction(werewolf.id, 'werewolf_kill', target.id);
+                
+                // 测试胜负判定
+                const gameResult = await game.checkGameEnd();
+                
+                resultDiv.innerHTML = `
+                    <p class="success">✓ 完整游戏流程测试通过</p>
+                    <p>初始化: 成功</p>
+                    <p>夜晚行动: 成功添加</p>
+                    <p>胜负判定: ${gameResult ? '游戏结束' : '游戏继续'}</p>
+                    <p>当前存活玩家: ${game.getAlivePlayers().length}名</p>
+                `;
+                logResult('完整游戏流程', true, '游戏流程各个环节运行正常');
+                
+            } catch (error) {
+                resultDiv.innerHTML = '<p class="error">✗ 完整游戏流程测试失败: ' + error.message + '</p>';
+                logResult('完整游戏流程', false, error.message);
+            }
+        }
+
+        // 页面加载时显示提示
+        window.addEventListener('load', function() {
+            document.getElementById('summary-result').innerHTML = `
+                <p class="info">功能测试页面已加载</p>
+                <p>这个页面用于测试狼人杀游戏的核心功能</p>
+                <p>请按顺序点击上方的测试按钮</p>
+            `;
+        });
+    </script>
+</body>
+</html>

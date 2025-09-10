@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>狼人杀游戏规则 - 详细说明</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .font-inter { font-family: 'Inter', sans-serif; }
+        .rule-card { transition: transform 0.3s ease; }
+        .rule-card:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body class="bg-gray-900 text-white font-inter">
+    <div class="container mx-auto px-4 py-8">
+        <!-- 标题 -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-yellow-400 mb-4">📖 狼人杀游戏规则</h1>
+            <p class="text-xl text-gray-300 mb-6">严格按照官方规则执行的完整游戏流程</p>
+            <div class="flex justify-center space-x-4">
+                <a href="index.html" class="bg-green-600 hover:bg-green-700 px-6 py-2 rounded-lg font-semibold transition-colors">
+                    🎮 开始游戏
+                </a>
+                <a href="demo.html" class="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-semibold transition-colors">
+                    📖 功能演示
+                </a>
+            </div>
+        </header>
+
+        <!-- 基本设置 -->
+        <section class="bg-gray-800 rounded-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-blue-400">🎯 基本设置</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-gray-700 p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-3 text-yellow-400">玩家配置</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>• <strong>总计6名玩家</strong></li>
+                        <li>• 1名真人玩家（你）</li>
+                        <li>• 5名AI玩家</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-700 p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-3 text-yellow-400">身份配置</h3>
+                    <ul class="space-y-2 text-gray-300">
+                        <li>• <span class="text-red-400">狼人 × 2</span></li>
+                        <li>• <span class="text-blue-400">预言家 × 1</span></li>
+                        <li>• <span class="text-purple-400">女巫 × 1</span></li>
+                        <li>• <span class="text-green-400">村民 × 2</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 夜晚阶段规则 -->
+        <section class="bg-gray-800 rounded-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-purple-400">🌙 夜晚阶段规则（严格按序执行）</h2>
+            
+            <div class="space-y-6">
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-blue-500">
+                    <div class="flex items-start">
+                        <div class="bg-blue-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">1</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-blue-400 mb-2">🔮 预言家查验</h3>
+                            <p class="text-gray-300 mb-3">预言家选择查验一名玩家的身份</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• 预言家可以得知目标是"狼人"还是"好人"</li>
+                                <li>• 每夜只能查验一名玩家</li>
+                                <li>• 查验结果只有预言家本人知道</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-red-500">
+                    <div class="flex items-start">
+                        <div class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">2</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-red-400 mb-2">🐺 狼人确定袭击目标</h3>
+                            <p class="text-gray-300 mb-3">狼人协商确定袭击一名玩家</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• 所有存活的狼人可以看到彼此身份</li>
+                                <li>• 狼人团队每夜只能袭击一名玩家</li>
+                                <li>• AI狼人会自动协商选择目标</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-purple-500">
+                    <div class="flex items-start">
+                        <div class="bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">3</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-purple-400 mb-2">🧙‍♀️ 女巫选择使用药剂</h3>
+                            <p class="text-gray-300 mb-3">女巫得知袭击信息后，选择是否使用药剂</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• <strong>解药</strong>：可以救活被狼人袭击的玩家（整局游戏只能使用一次）</li>
+                                <li>• <strong>毒药</strong>：可以毒杀一名玩家（整局游戏只能使用一次）</li>
+                                <li>• 女巫可以选择不使用任何药剂</li>
+                                <li>• 女巫不能对自己使用解药</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-yellow-500">
+                    <div class="flex items-start">
+                        <div class="bg-yellow-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">4</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-yellow-400 mb-2">⚖️ 夜间结果结算</h3>
+                            <p class="text-gray-300 mb-3">根据所有夜间行动确定最终结果</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• <strong>死亡规则</strong>：被狼人袭击且未被女巫救治的玩家死亡</li>
+                                <li>• <strong>毒药规则</strong>：被女巫毒杀的玩家必定死亡</li>
+                                <li>• <strong>平安夜</strong>：仅当女巫使用解药成功救人时，才出现无死亡结果</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 白天阶段规则 -->
+        <section class="bg-gray-800 rounded-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-yellow-400">☀️ 白天阶段规则（按序执行）</h2>
+            
+            <div class="space-y-6">
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-orange-500">
+                    <div class="flex items-start">
+                        <div class="bg-orange-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">1</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-orange-400 mb-2">📢 公布夜间结果</h3>
+                            <p class="text-gray-300 mb-3">主持人公开夜间死亡情况</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• 公布哪些玩家在夜间死去</li>
+                                <li>• <strong>不透露</strong>死亡玩家的身份信息</li>
+                                <li>• 如果无人死亡，会说明情况</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-green-500">
+                    <div class="flex items-start">
+                        <div class="bg-green-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">2</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-green-400 mb-2">💬 讨论环节</h3>
+                            <p class="text-gray-300 mb-3">所有存活玩家进行公开辩论</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• 每名存活玩家必须发言一次</li>
+                                <li>• 可以进行针对性提问和质疑</li>
+                                <li>• 可以分析发言与投票记录的矛盾</li>
+                                <li>• 可以建立联盟确定淘汰目标</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rule-card bg-gray-700 p-6 rounded-lg border-l-4 border-red-500">
+                    <div class="flex items-start">
+                        <div class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center font-bold mr-4 mt-1">3</div>
+                        <div>
+                            <h3 class="text-xl font-semibold text-red-400 mb-2">🗳️ 投票环节</h3>
+                            <p class="text-gray-300 mb-3">根据讨论结果进行投票淘汰</p>
+                            <ul class="text-gray-400 text-sm space-y-1">
+                                <li>• 每名存活玩家必须投票给一名其他玩家</li>
+                                <li>• 得票最多的玩家被淘汰出局</li>
+                                <li>• <strong>平票处理</strong>：若出现平票，主持人随机选择一名玩家淘汰</li>
+                                <li>• 被淘汰的玩家不公开身份（复盘时才揭示）</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 胜利条件 -->
+        <section class="bg-gray-800 rounded-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-cyan-400">🏆 胜利条件</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-green-900 border-2 border-green-500 p-6 rounded-lg">
+                    <h3 class="text-xl font-semibold text-green-400 mb-3">👨‍🌾 村民阵营获胜</h3>
+                    <p class="text-gray-300 mb-3">村民阵营（预言家、女巫、村民）获胜条件：</p>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• 将所有狼人淘汰出局</li>
+                        <li>• 即狼人数量减少到0</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-red-900 border-2 border-red-500 p-6 rounded-lg">
+                    <h3 class="text-xl font-semibold text-red-400 mb-3">🐺 狼人阵营获胜</h3>
+                    <p class="text-gray-300 mb-3">狼人阵营获胜条件：</p>
+                    <ul class="text-gray-400 space-y-1">
+                        <li>• 存活的狼人数量 ≥ 存活的村民数量</li>
+                        <li>• 此时狼人可以控制投票结果</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 角色详解 -->
+        <section class="bg-gray-800 rounded-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-pink-400">👥 角色详解</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="bg-red-900 border border-red-500 p-6 rounded-lg">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🐺</div>
+                        <h3 class="text-xl font-bold text-red-400">狼人（2名）</h3>
+                    </div>
+                    <p class="text-gray-300 mb-3"><strong>阵营：</strong>狼人阵营</p>
+                    <p class="text-gray-300 mb-3"><strong>能力：</strong></p>
+                    <ul class="text-gray-400 text-sm space-y-1 mb-3">
+                        <li>• 夜晚可以袭击一名玩家</li>
+                        <li>• 知道所有狼人身份</li>
+                        <li>• 可以相互配合和伪装</li>
+                    </ul>
+                    <p class="text-gray-300"><strong>策略：</strong>白天伪装身份，误导村民，保护队友</p>
+                </div>
+
+                <div class="bg-blue-900 border border-blue-500 p-6 rounded-lg">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🔮</div>
+                        <h3 class="text-xl font-bold text-blue-400">预言家（1名）</h3>
+                    </div>
+                    <p class="text-gray-300 mb-3"><strong>阵营：</strong>村民阵营</p>
+                    <p class="text-gray-300 mb-3"><strong>能力：</strong></p>
+                    <ul class="text-gray-400 text-sm space-y-1 mb-3">
+                        <li>• 每夜查验一名玩家身份</li>
+                        <li>• 获知目标是"狼人"或"好人"</li>
+                        <li>• 掌握关键信息</li>
+                    </ul>
+                    <p class="text-gray-300"><strong>策略：</strong>适时公布身份和查验结果，引导村民</p>
+                </div>
+
+                <div class="bg-purple-900 border border-purple-500 p-6 rounded-lg">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🧙‍♀️</div>
+                        <h3 class="text-xl font-bold text-purple-400">女巫（1名）</h3>
+                    </div>
+                    <p class="text-gray-300 mb-3"><strong>阵营：</strong>村民阵营</p>
+                    <p class="text-gray-300 mb-3"><strong>能力：</strong></p>
+                    <ul class="text-gray-400 text-sm space-y-1 mb-3">
+                        <li>• 拥有解药一瓶（救活被袭击者）</li>
+                        <li>• 拥有毒药一瓶（毒杀任意玩家）</li>
+                        <li>• 每种药剂整局只能使用一次</li>
+                    </ul>
+                    <p class="text-gray-300"><strong>策略：</strong>合理使用药剂，关键时刻救人或毒狼</p>
+                </div>
+
+                <div class="bg-green-900 border border-green-500 p-6 rounded-lg">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">👨‍🌾</div>
+                        <h3 class="text-xl font-bold text-green-400">村民（2名）</h3>
+                    </div>
+                    <p class="text-gray-300 mb-3"><strong>阵营：</strong>村民阵营</p>
+                    <p class="text-gray-300 mb-3"><strong>能力：</strong></p>
+                    <ul class="text-gray-400 text-sm space-y-1 mb-3">
+                        <li>• 没有特殊夜晚能力</li>
+                        <li>• 只能通过白天发言和投票参与</li>
+                        <li>• 需要依靠逻辑推理</li>
+                    </ul>
+                    <p class="text-gray-300"><strong>策略：</strong>仔细分析发言，识别狼人破绽，保护神职</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 游戏技巧 -->
+        <section class="bg-gray-800 rounded-xl p-8 mb-8">
+            <h2 class="text-2xl font-bold mb-6 text-indigo-400">💡 游戏技巧</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div class="bg-gray-700 p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-3 text-green-400">村民阵营策略</h3>
+                    <ul class="text-gray-300 space-y-2 text-sm">
+                        <li>• <strong>保护神职</strong>：尽量不要过早暴露预言家和女巫</li>
+                        <li>• <strong>逻辑分析</strong>：分析发言矛盾和投票行为</li>
+                        <li>• <strong>信息整合</strong>：结合多天的信息做出判断</li>
+                        <li>• <strong>团结一致</strong>：避免好人之间互相怀疑</li>
+                    </ul>
+                </div>
+
+                <div class="bg-gray-700 p-6 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-3 text-red-400">狼人阵营策略</h3>
+                    <ul class="text-gray-300 space-y-2 text-sm">
+                        <li>• <strong>伪装身份</strong>：冒充村民或神职角色</li>
+                        <li>• <strong>转移视线</strong>：引导怀疑指向无辜玩家</li>
+                        <li>• <strong>队友配合</strong>：避免同时暴露，相互掩护</li>
+                        <li>• <strong>混淆视听</strong>：制造假信息和矛盾</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 开始游戏 -->
+        <section class="text-center">
+            <div class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl p-8">
+                <h2 class="text-3xl font-bold mb-4">🎮 准备好挑战了吗？</h2>
+                <p class="text-xl mb-6">严格按照官方规则，体验最纯正的狼人杀游戏！</p>
+                <a href="index.html" class="bg-white text-gray-900 px-8 py-4 rounded-lg font-bold text-xl hover:bg-gray-100 transition-colors">
+                    立即开始游戏 →
+                </a>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="text-center mt-12 pt-8 border-t border-gray-700">
+            <p class="text-gray-400 mb-2">
+                狼人杀游戏规则说明 - 严格按照官方标准执行
+            </p>
+            <div class="flex justify-center space-x-6 text-sm">
+                <a href="index.html" class="text-blue-400 hover:text-blue-300">开始游戏</a>
+                <a href="demo.html" class="text-blue-400 hover:text-blue-300">功能演示</a>
+                <a href="test.html" class="text-blue-400 hover:text-blue-300">功能测试</a>
+            </div>
+        </footer>
+
+    </div>
+</body>
+</html>
